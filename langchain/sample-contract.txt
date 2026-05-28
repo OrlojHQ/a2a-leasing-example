@@ -1,0 +1,14 @@
+SAAS VENDOR AGREEMENT — Section 8.2 Indemnification
+
+Vendor shall indemnify, defend, and hold harmless Customer and its officers,
+directors, employees, and agents from and against any and all third-party claims,
+damages, losses, liabilities, costs, and expenses (including reasonable attorneys'
+fees) arising out of or relating to: (a) Vendor's breach of this Agreement;
+(b) Vendor's negligence or willful misconduct; (c) any claim that the Services
+infringe a third party's intellectual property rights; and (d) any data breach
+caused by Vendor's systems. This indemnification obligation shall survive
+termination of this Agreement and shall not be subject to any limitation of
+liability set forth in Section 9.
+
+Customer's total liability under this Agreement is capped at twelve (12) months
+of fees paid. Vendor's indemnification obligations have no corresponding cap.

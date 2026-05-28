@@ -1,0 +1,38 @@
+apiVersion: orloj.dev/v1
+kind: Tool
+metadata:
+  name: citation-analysis
+spec:
+  type: wasm
+  description: >
+    Shepard's-style citation validation: analyze how subsequent cases have treated a
+    citation — followed, distinguished, questioned, or overruled. Uses the proprietary
+    treatment index inside LegalVault.
+  input_schema:
+    type: object
+    properties:
+      case_citation:
+        type: string
+        description: Case citation to analyze (e.g. "Smith v. Acme Corp., 2019 Del. Ch. 142")
+      jurisdiction:
+        type: string
+        description: Jurisdiction context for treatment analysis
+    required:
+      - case_citation
+      - jurisdiction
+  wasm:
+    module: orloj/tool-legal-corpus/legal_corpus.wasm
+    entrypoint: run
+    max_memory_bytes: 16777216
+    fuel: 500000
+    enable_wasi: true
+  capabilities:
+    - legal-research
+    - citation-analysis
+    - shepards_validation
+  operation_classes:
+    - read
+  risk_level: low
+  runtime:
+    isolation_mode: wasm
+    timeout: 10s

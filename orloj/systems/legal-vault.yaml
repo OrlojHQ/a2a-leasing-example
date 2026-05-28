@@ -1,0 +1,18 @@
+apiVersion: orloj.dev/v1
+kind: AgentSystem
+metadata:
+  name: legal-vault
+  annotations:
+    orloj.dev/description: >
+      LegalVault premium research (Protégé API-style mock) — subscription required.
+      Skills: legal_research_ask (grounded clause Q&A), shepards_validation (citation
+      treatment check), clause_enforceability_analysis (transactional due diligence).
+      Proprietary case law corpus via precedent-search and citation-analysis.
+spec:
+  agents:
+    - legal-research-agent
+  graph:
+    legal-research-agent: {}
+  a2a:
+    enabled: true
+    auth: bearer

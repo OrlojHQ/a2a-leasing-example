@@ -1,0 +1,10 @@
+apiVersion: orloj.dev/v1
+kind: ModelEndpoint
+metadata:
+  name: a2a-legal-anthropic
+spec:
+  provider: anthropic
+  base_url: https://api.anthropic.com/v1
+  default_model: claude-sonnet-4-5
+  auth:
+    secretRef: a2a-legal-anthropic-key

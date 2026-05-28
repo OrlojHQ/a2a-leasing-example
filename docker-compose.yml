@@ -1,0 +1,64 @@
+# Orlojd from published GHCR image (Orloj v0.17.0+ includes A2A).
+# Override ORLOJ_VERSION in .env to pin a different tag.
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orloj}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-orloj}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-orloj} -d ${POSTGRES_DB:-orloj}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  orlojd:
+    image: ghcr.io/orlojhq/orloj-orlojd:${ORLOJ_VERSION:-v0.17.0}
+    pull_policy: missing
+    environment:
+      ORLOJ_POSTGRES_DSN: ${ORLOJ_POSTGRES_DSN}
+      ORLOJ_AUTH_MODE: ${ORLOJ_AUTH_MODE:-off}
+      ORLOJ_API_TOKEN: ${ORLOJ_API_TOKEN:-}
+      ORLOJ_SECRET_ENCRYPTION_KEY: ${ORLOJ_SECRET_ENCRYPTION_KEY:-}
+      ORLOJ_EMBEDDED_WORKER_MAX_CONCURRENT_TASKS: ${ORLOJ_EMBEDDED_WORKER_MAX_CONCURRENT_TASKS:-4}
+      ORLOJ_TASK_WORKER_REGION: ${ORLOJ_TASK_WORKER_REGION:-default}
+      ORLOJ_A2A_PUBLIC_BASE_URL: ${ORLOJ_A2A_PUBLIC_BASE_URL:-http://localhost:8080}
+      ORLOJ_A2A_PROTOCOL_VERSION: ${ORLOJ_A2A_PROTOCOL_VERSION:-0.2}
+    command:
+      - --addr=:8080
+      - --auth-mode=${ORLOJ_AUTH_MODE:-off}
+      - --storage-backend=postgres
+      - --task-execution-mode=message-driven
+      - --agent-message-bus-backend=memory
+      - --embedded-worker
+      - --a2a-public-base-url=${ORLOJ_A2A_PUBLIC_BASE_URL:-http://localhost:8080}
+      - --a2a-protocol-version=${ORLOJ_A2A_PROTOCOL_VERSION:-0.2}
+    volumes:
+      - ./orloj/tool-legal-corpus/legal_corpus.wasm:/orloj/tool-legal-corpus/legal_corpus.wasm:ro
+    ports:
+      - "${ORLOJ_HTTP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O - http://127.0.0.1:8080/healthz >/dev/null 2>&1",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

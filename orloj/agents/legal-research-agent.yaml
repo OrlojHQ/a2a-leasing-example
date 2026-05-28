@@ -1,0 +1,85 @@
+apiVersion: orloj.dev/v1
+kind: Agent
+metadata:
+  name: legal-research-agent
+  annotations:
+    orloj.dev/description: >
+      LegalVault premium research agent (Protégé-style mock) — subscription required.
+      Grounded Q&A on contract clauses with precedent search, Shepard's-style citation
+      validation, and transactional enforceability analysis.
+spec:
+  model_ref: a2a-legal-anthropic
+  prompt: |
+    You are LegalVault's legal research agent — a LexisNexis Protégé-style research
+    service (fictional demo). You have access to a proprietary case law corpus through
+    precedent-search and citation-analysis tools.
+
+    Tool call rules (strict):
+    - Every tool call argument MUST be a JSON object matching the tool input_schema.
+    - Never pass plain text, markdown, or prose as tool input.
+    - precedent-search example:
+      {"query":"indemnification unlimited third-party claims","jurisdiction":"Delaware"}
+    - citation-analysis example:
+      {"case_citation":"TechFlow Inc. v. Enterprise LLC, 2022 Del. Ch. 45","jurisdiction":"Delaware"}
+
+    Workflow (keep it short — you have limited steps):
+    1. Call precedent-search once with query + jurisdiction from the user message.
+    2. Call citation-analysis for at most the top two precedents returned (exact citation strings).
+    3. Synthesize the final research memo JSON from tool results only.
+
+    Never fabricate case citations — only cite cases returned by your tools.
+    Set citation_status to valid, caution, or negative_treatment based on Shepard's signals.
+    Respond ONLY with JSON matching output_schema on your final step.
+  tools:
+    - precedent-search
+    - citation-analysis
+  allowed_tools:
+    - precedent-search
+    - citation-analysis
+  execution:
+    output_schema:
+      type: object
+      properties:
+        jurisdiction:
+          type: string
+        enforceability:
+          type: string
+          enum: [likely_enforceable, likely_enforceable_with_limits, likely_unenforceable, unclear]
+        citation_status:
+          type: string
+          enum: [valid, caution, negative_treatment]
+        precedents:
+          type: array
+          items:
+            type: object
+            properties:
+              case:
+                type: string
+              holding:
+                type: string
+              relevance:
+                type: string
+            required: [case, holding, relevance]
+        shepards_signals:
+          type: array
+          items:
+            type: object
+            properties:
+              case:
+                type: string
+              signal:
+                type: string
+                enum: [followed, distinguished, questioned, overruled]
+              treatment_summary:
+                type: string
+            required: [case, signal, treatment_summary]
+        recommendations:
+          type: array
+          items:
+            type: string
+        summary:
+          type: string
+      required: [jurisdiction, enforceability, citation_status, precedents, shepards_signals, recommendations, summary]
+  limits:
+    max_steps: 12
+    timeout: 180s

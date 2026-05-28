@@ -1,0 +1,9 @@
+.env
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+langchain/.venv/
+*.egg-info/
+langchain/a2a_legal_consumer.egg-info/
+orloj/tool-legal-corpus/legal_corpus.wasm

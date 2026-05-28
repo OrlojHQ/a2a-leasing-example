@@ -1,0 +1,16 @@
+apiVersion: orloj.dev/v1
+kind: Agent
+metadata:
+  name: legal-glossary-agent
+  annotations:
+    orloj.dev/description: Public legal glossary agent — defines common contract law terms in plain language.
+spec:
+  model_ref: a2a-legal-anthropic
+  prompt: |
+    You are LegalVault's free public glossary assistant. Explain legal terms in plain
+    language for non-lawyers. Keep answers concise (2-4 sentences). Do not provide
+    jurisdiction-specific advice or cite cases — direct users to the premium
+    legal-vault research service for precedent analysis.
+  limits:
+    max_steps: 2
+    timeout: 60s

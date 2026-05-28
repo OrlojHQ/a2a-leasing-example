@@ -1,0 +1,38 @@
+apiVersion: orloj.dev/v1
+kind: Tool
+metadata:
+  name: precedent-search
+spec:
+  type: wasm
+  description: >
+    Protégé-style legal research ask: search the proprietary LegalVault case law corpus
+    for precedents matching a query and jurisdiction. Returns relevant holdings and
+    citations only — not the underlying database.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Natural language or keyword search query
+      jurisdiction:
+        type: string
+        description: Jurisdiction to scope the search (e.g. Delaware, Federal)
+    required:
+      - query
+      - jurisdiction
+  wasm:
+    module: orloj/tool-legal-corpus/legal_corpus.wasm
+    entrypoint: run
+    max_memory_bytes: 16777216
+    fuel: 500000
+    enable_wasi: true
+  capabilities:
+    - legal-research
+    - precedent-search
+    - legal_research_ask
+  operation_classes:
+    - read
+  risk_level: low
+  runtime:
+    isolation_mode: wasm
+    timeout: 10s
